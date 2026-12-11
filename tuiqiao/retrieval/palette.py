@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 from ..knowledge.hermes import HermesKB
-from ..knowledge.ngrams import FUNCTION_CHARS, BigramTable
+from ..knowledge.ngrams import EXCLUDED_GENRES, FUNCTION_CHARS, BigramTable
 from ..knowledge.tones import ToneResolver
 from ..poetics.forms import FormSpec
 from ..poetics.moods import MoodSpec
@@ -76,12 +76,14 @@ class DictionPalette:
         if form is not None and form.family in ("jinti", "ci", "gufeng"):
             fam = form.family
             restrict = [p.poem_id for p in self.kb.poems if GENRE_FAMILY.get(p.genre) == fam]
-        near = self.mood_index.nearest(spec.axes, k=n_poems * 2, restrict=restrict)
+        near = self.mood_index.nearest(spec, k=n_poems * 2, restrict=restrict)
         counts: Counter = Counter()     # document frequency over distinct poems
         seen_texts = set()
         used = 0
         for pid, _ in near:
             p = self.kb.poem(pid)
+            if p.genre in EXCLUDED_GENRES:     # mined diction must stay in the classical register
+                continue
             key = self.kb.t2s("".join(p.lines[:2]))
             if key in seen_texts:       # the same poem recurs across anthologies
                 continue

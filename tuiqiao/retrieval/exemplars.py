@@ -21,6 +21,14 @@ from ..poetics.forms import FormSpec
 from ..poetics.moods import MoodAtlas, MoodSpec
 from .mood_index import CorpusMoodIndex, agreement
 
+#: Curated anthologies (唐诗三百首, 宋词三百首, 千家诗, 水墨唐诗): a small prior
+#: towards poems generations of readers have already selected as models.
+CANON = ("CNP_TANG300_", "CNP_SONGCI300_", "CNP_QIANJIA_", "CNP_SHUIMO_")
+CANON_BONUS = 0.04
+#: 元曲 is 41% of the corpus and mostly colloquial drama arias; unless 曲 is
+#: what was asked for, it makes a poor model of classical diction.
+QU_PENALTY = 0.12
+
 GENRE_FAMILY = {
     "五绝": "jinti", "七绝": "jinti", "五律": "jinti", "七律": "jinti",
     "词": "ci", "曲": "qu",
@@ -139,7 +147,7 @@ class ExemplarRetriever:
                 relevance[h["poem_id"]] = max(0.0, h["score"]) / top
         mood: Dict[str, float] = {}
         if spec is not None:
-            for pid, s in self.mood_index.nearest(spec.axes, k=pool, restrict=allowed):
+            for pid, s in self.mood_index.nearest(spec, k=pool, restrict=allowed):
                 mood[pid] = s
         seeds: Set[str] = set()
         if spec is not None:
@@ -154,6 +162,7 @@ class ExemplarRetriever:
         if not cand and allowed:
             cand = set(list(allowed)[:pool])
 
+        wants_qu = "曲" in query      # no 曲 form is composable; only an explicit ask
         scored: List[Tuple[float, str, Dict]] = []
         w_rel = 0.45 if relevance else 0.0
         w_mood = 0.40 if spec is not None else 0.0
@@ -165,7 +174,7 @@ class ExemplarRetriever:
                 continue
             m = mood.get(pid)
             if m is None and spec is not None:
-                m = self.mood_index.score(pid, spec.axes)
+                m = self.mood_index.score(pid, spec)
             parts = {"relevance": round(relevance.get(pid, 0.0), 3),
                      "mood": round(0.5 + 0.5 * (m or 0.0), 3) if spec is not None else None,
                      "form": self._form_match(poem, form)}
@@ -174,6 +183,11 @@ class ExemplarRetriever:
             if pid in seeds:
                 s += 0.08
                 parts["seed"] = True
+            if pid.startswith(CANON):
+                s += CANON_BONUS
+                parts["canon"] = True
+            if poem.genre == "曲" and not wants_qu:
+                s -= QU_PENALTY
             scored.append((s, pid, parts))
         scored.sort(key=lambda t: (-t[0], t[1]))
         chosen = self._mmr(scored[: max(k * 6, 30)], k, lam)

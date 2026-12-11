@@ -1,0 +1,12 @@
+{
+  "_doc": "Guangyun readings missing from the Hermes rhyme table. Each entry is a standard reading attested by its Guangyun fanqie and carried into the Pingshui rhyme system; without them the verifier raises false errors on canonical poems (李商隐《无题》「青鸟殷勤为探看」). Same record format as HermesKB.readings. Keys cover both simplified and traditional glyphs where they differ.",
+  "readings": {
+    "探": [{"tone": "去", "yun": "勘", "initial": "透", "fanqie": "他紺"}],
+    "忘": [{"tone": "平", "yun": "陽", "initial": "明", "fanqie": "武方"}],
+    "漫": [{"tone": "平", "yun": "桓", "initial": "明", "fanqie": "母官"}],
+    "間": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"},
+           {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}],
+    "间": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"},
+           {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}]
+  }
+}

@@ -28,13 +28,13 @@ method's noise floor is documented, not assumed.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .hermes import HermesKB
 
 REGULATED_GENRES = ("五绝", "七绝", "五律", "七律")
 MAX_DEVIATIONS = 1
-STATS_VERSION = 3
+STATS_VERSION = 4
 
 
 def _pz(kb: HermesKB, ch: str) -> str:
@@ -62,9 +62,30 @@ def _poem_rhyme(kb: HermesKB, feet: List[str]) -> Optional[str]:
     return best
 
 
+def match_template(kb: HermesKB, patterns: List[List[str]]) -> Dict[str, Any]:
+    """Best-fitting 起式 for a regulated poem's tone patterns (strict positions only).
+
+    Same contract as Hermes's ``Phonology.match_template`` (``best_fit``,
+    ``deviations``) but built on :meth:`HermesKB.qishi_template`, whose
+    eight-line 首句入韵 templates are correct.  两读/无考 characters are
+    wildcards; 拗救 is not judged here.
+    """
+    n = len(patterns)
+    if n not in (4, 8) or len({len(p) for p in patterns}) != 1 or len(patterns[0]) not in (5, 7):
+        return {}
+    m = len(patterns[0])
+    strict = [1, 3] + ([5] if m == 7 else []) + [m - 1]
+    best: Dict[str, Any] = {}
+    for q in kb.qishi_names:
+        tpl = kb.qishi_template(q, m, n)
+        dev = sum(1 for p, t in zip(patterns, tpl) for j in strict if p[j] in ("平", "仄") and p[j] != t[j])
+        if not best or dev < best["deviations"]:
+            best = {"best_fit": q, "deviations": dev}
+    return best
+
+
 def compute(kb: HermesKB) -> Dict:
     """Scan the corpus once; returns a JSON-serialisable statistics bundle."""
-    ph = kb.phonology
     tone_votes: Dict[str, List[int]] = defaultdict(lambda: [0, 0])   # char → [平, 仄]
     calib_ok = calib_total = 0
     rhyme_usage: Dict[str, Counter] = defaultdict(Counter)          # 平水 rhyme → char counts
@@ -85,7 +106,7 @@ def compute(kb: HermesKB) -> Dict:
         regulated_seen += 1
         patterns = [[_pz(kb, c) for c in ln] for ln in lines]
         feet = [ln[-1] for ln in lines[1::2]]
-        fit = ph.match_template(patterns)
+        fit = match_template(kb, patterns)
         if not fit or fit.get("deviations", 99) > MAX_DEVIATIONS:
             continue
         rhyme = _poem_rhyme(kb, feet)

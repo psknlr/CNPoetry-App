@@ -38,7 +38,8 @@ APP_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL = "claude-opus-5-5"
 
 #: Pipeline roles that call a language model.
-ROLES = ("brief", "conceive", "draft", "revise", "critic", "agent")
+#: ``judge`` is used only by the evaluation bench (``tuiqiao bench --judge``).
+ROLES = ("brief", "conceive", "draft", "revise", "critic", "agent", "judge")
 
 #: Effort is the main quality/cost lever on current Claude models (sampling
 #: parameters such as temperature are no longer accepted).  Drafting and
@@ -50,6 +51,7 @@ DEFAULT_EFFORT: Dict[str, str] = {
     "revise": "high",
     "critic": "medium",
     "agent": "medium",
+    "judge": "medium",
 }
 
 DEFAULT_MAX_TOKENS: Dict[str, int] = {
@@ -59,6 +61,7 @@ DEFAULT_MAX_TOKENS: Dict[str, int] = {
     "revise": 16000,
     "critic": 8000,
     "agent": 16000,
+    "judge": 4000,
 }
 
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")

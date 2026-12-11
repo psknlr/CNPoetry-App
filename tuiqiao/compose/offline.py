@@ -60,11 +60,12 @@ def _form_candidates(lib: Library) -> List[Tuple[str, str, float]]:
 _BEFORE_TUNE = re.compile(r"(填|调寄|词牌|阕|阙|首|曲|按|用)[：:\s]*$")
 
 
-def find_form(lib: Library, text: str) -> Tuple[str, str]:
+def find_form(lib: Library, text: str, *, loose: bool = False) -> Tuple[str, str]:
     """The most plausible form named in ``text``: ``(canonical, matched)`` or ``("", "")``.
 
     A name counts for more inside 《》, after 填/调寄/一阕…, or before punctuation, so
-    「写江南春雨」 does not read as the tune 江南春 while 「填一首浣溪沙，」 does.
+    「写江南春雨」 does not read as the tune 江南春 while 「填一首浣溪沙，」 does.  With
+    ``loose`` a tune name counts wherever it appears (for questions about a tune).
     """
     low = text.lower()
     best: Tuple[float, str, str] = (0.0, "", "")
@@ -79,9 +80,12 @@ def find_form(lib: Library, text: str) -> Tuple[str, str]:
                 score += 2.0
             if not after or after in "，。、；！？,.;!? 》」）)词":
                 score += 1.0
-            if score > best[0] and (prior > 0 or score >= 1.0):
+            if score > best[0] and (prior > 0 or score >= 1.0 or loose):
                 best = (score, canonical, name)
     return best[1], best[2]
+
+
+_NEGATION = ("不", "无", "别", "勿", "免")
 
 
 def parse_request(lib: Library, prompt: str) -> Dict[str, Any]:
@@ -98,12 +102,15 @@ def parse_request(lib: Library, prompt: str) -> Dict[str, Any]:
         out["form"] = form
         if not matched.isascii():
             rest = rest.replace(f"《{matched}》", " ").replace(matched, " ")
-    m = re.search(r"藏头(?:诗)?[：:\s「“\"'『]*([" + _CJK + r"]{2,8})", rest)
-    if m:
+    rest = re.sub(r"(?:不要|不用|无需|无须|不必|别|勿|免)藏头(?:诗)?|藏头(?:诗)?(?:就)?(?:不要|不用|免了|不必)", " ", rest)
+    m = re.search(r"(?<![不无别勿免])藏头(?:诗)?[：:\s「“\"'『]*([" + _CJK + r"]{2,8})", rest)
+    if m and not m.group(1).startswith(_NEGATION):
         out["acrostic"] = m.group(1)
         rest = rest.replace(m.group(0), " ")
-    for pat, key in ((r"(?:嵌入|包含|含有|嵌|要有|用上)[「“『\"']([^」”』\"']{1,8})[」”』\"']", "include"),
-                     (r"(?:不要|避免|勿用|不用|别用)(?:出现|用)?[「“『\"']([^」”』\"']{1,8})[」”』\"']", "avoid")):
+    # avoid first: 「不要用『愁』」 must not also read as 「要用『愁』」
+    for pat, key in ((r"(?:不要|避免|勿用|不用|别用|不许|忌用)(?:出现|用)?[「“『\"']([^」”』\"']{1,8})[」”』\"']", "avoid"),
+                     (r"(?<![不别勿])(?:嵌入|包含|含有|嵌|要有|用上|要用|须用|需用|用到|带上|写进)"
+                      r"[「“『\"']([^」”』\"']{1,8})[」”』\"']", "include")):
         for mm in re.finditer(pat, rest):
             out[key].append(mm.group(1))
         rest = re.sub(pat, " ", rest)
@@ -262,17 +269,16 @@ def write_draft(lib: Library, task: Dict[str, Any], seed: int) -> Tuple[str, Lis
         tpl = lib.kb.qishi_template(q, spec.chars_per_line or 7, spec.lines or 4)
         feet = set(lib.forms.rhyme_lines(spec, q))
         members = lib.rhymes.candidates(rhyme, k=90, require_tone="平") if rhyme else None
-        per = _distribute(images + include, len(tpl))
-        for j, w in enumerate(include):
-            per[min(len(tpl) - 1, j)][w] = 4.0
+        per = _distribute(images, len(tpl))
         specs = [LineSpec.regulated(t, rhyme=members if i in feet else None, words=per[i],
                                     first=acrostic[i] if i < len(acrostic) else None,
                                     turn=(i == len(tpl) - 2)) for i, t in enumerate(tpl)]
+        specs = poet.assign_required(specs, include)
         lines = poet.compose(specs, boost=boost, seed=seed, avoid=avoid_chars, penalties=pen)
     elif fam == "ci" and spec.tune is not None:
         tune = spec.tune
         clauses = tune.clauses
-        per = _distribute(images + include, len(clauses))
+        per = _distribute(images, len(clauses))
         members_by_mark: Dict[str, List[str]] = {}
         for mark, tone_class in tune.groups.items():
             members_by_mark[mark] = _ci_members(lib, rhyme or "第二部", tone_class) if rhyme else []
@@ -283,6 +289,7 @@ def write_draft(lib: Library, task: Dict[str, Any], seed: int) -> Tuple[str, Lis
             foot_chars = members_by_mark.get(last.rhyme or "") if last.rhyme else None
             specs.append(LineSpec.from_slots(tones, rhyme=foot_chars or None, words=per[i],
                                              first=acrostic[i] if i < len(acrostic) else None))
+        specs = poet.assign_required(specs, include)
         lines = poet.compose(specs, boost=boost, seed=seed, avoid=avoid_chars, penalties=pen)
         for i, cl in enumerate(clauses):            # 叠句 repeat the previous clause
             if cl.repeats_previous and i > 0 and len(lines[i - 1]) == cl.length:
@@ -291,19 +298,21 @@ def write_draft(lib: Library, task: Dict[str, Any], seed: int) -> Tuple[str, Lis
         m = spec.chars_per_line or 5
         n = 8
         members = lib.rhymes.candidates(rhyme or "阳", k=90, require_tone="平")
-        per = _distribute(images + include, n)
+        per = _distribute(images, n)
         specs = [LineSpec(template="中" * (m - 1) + ("平" if i % 2 else "仄"), strict={m - 1},
                           rhyme=members if i % 2 else None, words=per[i],
                           first=acrostic[i] if i < len(acrostic) else None) for i in range(n)]
+        specs = poet.assign_required(specs, include)
         lines = poet.compose(specs, boost=boost, seed=seed, avoid=avoid_chars, penalties=pen)
     elif fam == "duilian":
-        per = _distribute(images + include, 2)
+        per = _distribute(images, 2)
         specs = [LineSpec.regulated("平平仄仄平平仄", words=per[0], first=acrostic[:1] or None),
                  LineSpec.regulated("仄仄平平仄仄平", words=per[1], first=acrostic[1:2] or None)]
+        specs = poet.assign_required(specs, include)
         lines = poet.compose(specs, boost=boost, seed=seed, avoid=avoid_chars, penalties=pen)
     else:
         rng = random.Random(seed)
-        pool = list(dict.fromkeys(images + [w for w in task.get("palette", []) if len(w) == 2]))
+        pool = list(dict.fromkeys(include + images + [w for w in task.get("palette", []) if len(w) == 2]))
         pool = pool if len(pool) >= 2 else [*pool, "月光", "河流", "旧信", "灯火"]
         templates = rng.sample(_MODERN, len(_MODERN))
         lines = []

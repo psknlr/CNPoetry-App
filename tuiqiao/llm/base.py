@@ -82,8 +82,10 @@ def result_from_answer(req: LLMRequest, answer: OfflineAnswer, *, backend: str,
     if text:
         content.append({"type": "text", "text": text})
     calls: List[ToolCall] = []
+    # ids are unique within a conversation: the turn's position in it, then the call's
+    turn = sum(1 for m in req.messages if m.get("role") == "assistant") + 1
     for i, (name, args) in enumerate(answer.tool_calls, 1):
-        call = ToolCall(id=f"toolu_{backend}_{i:02d}", name=name, input=args)
+        call = ToolCall(id=f"toolu_{backend}_{turn:02d}_{i:02d}", name=name, input=args)
         call.invalid_reason = validate_tool_call(req, call)
         calls.append(call)
         content.append({"type": "tool_use", "id": call.id, "name": name, "input": args})

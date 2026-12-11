@@ -17,8 +17,10 @@ Two readiness levels are distinguished:
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import importlib
+import json
 import os
 import subprocess
 import sys
@@ -121,6 +123,19 @@ def bootstrap(root: Optional[Path] = None, *, echo: Callable[[str], None] = prin
 
 # ── the facade ───────────────────────────────────────────────────────────
 
+SUPPLEMENT_PATH = Path(__file__).resolve().parent / "data" / "readings_supplement.json"
+
+
+@functools.lru_cache(maxsize=1)
+def _supplement() -> Dict[str, List[Dict[str, str]]]:
+    """Readings the Hermes table lacks (see ``data/readings_supplement.json``)."""
+    try:
+        data = json.loads(SUPPLEMENT_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: list(v) for k, v in data.get("readings", {}).items()}
+
+
 class HermesKB:
     """Narrow, lazily-initialised facade over CNPoetry-Hermes."""
 
@@ -163,6 +178,7 @@ class HermesKB:
         """Content fingerprint of the built corpus (mtime-insensitive)."""
         if self._fingerprint is None:
             h = hashlib.sha256(b"tuiqiao-kb-v1")
+            h.update(SUPPLEMENT_PATH.read_bytes() if SUPPLEMENT_PATH.is_file() else b"")
             manifest = self.root / "data" / "poetry" / "manifest" / "corpus_manifest.json"
             poems = self.root / "data" / "poetry" / "poems" / "poems.jsonl"
             try:
@@ -213,8 +229,12 @@ class HermesKB:
         return self._variants
 
     def readings_direct(self, ch: str) -> List[Dict[str, str]]:
-        """Guangyun readings filed under exactly this glyph."""
-        return list(self.phonology.char_readings(ch))
+        """Guangyun readings filed under exactly this glyph (plus documented supplements)."""
+        out = list(self.phonology.char_readings(ch))
+        for extra in _supplement().get(ch, ()):
+            if not any(r.get("tone") == extra["tone"] and r.get("yun") == extra["yun"] for r in out):
+                out.append(dict(extra))
+        return out
 
     def readings_via(self, ch: str) -> Tuple[List[Dict[str, str]], str]:
         """Readings, bridging to a same-character glyph variant when needed.
@@ -267,8 +287,18 @@ class HermesKB:
         return dict(self._phon_mod._CILIN)
 
     def qishi_template(self, qishi: str, chars_per_line: int, n_lines: int) -> List[str]:
-        """Standard 近体 template lines (王力 convention), e.g. ``仄仄平平仄``."""
-        return list(self._phon_mod.Phonology._template_lines(qishi, chars_per_line, n_lines))
+        """Standard 近体 template lines (王力 convention), e.g. ``仄仄平平仄``.
+
+        Hermes builds the eight-line template by repeating the four-line one,
+        which copies a 首句入韵 first line into line 5.  Line 5 of a 律诗 never
+        rhymes (it is 粘 to line 4 and ends 仄), so it is taken from the
+        不入韵 pattern here: 「晓镜但愁云鬓改」 ends 仄 in a 首句入韵 poem.
+        """
+        build = self._phon_mod.Phonology._template_lines
+        out = list(build(qishi, chars_per_line, n_lines))
+        if n_lines == 8 and qishi.endswith("入韵") and not qishi.endswith("不入韵"):
+            out[4] = list(build(qishi[:-2] + "不入韵", chars_per_line, n_lines))[4]
+        return out
 
     @property
     def qishi_names(self) -> Sequence[str]:

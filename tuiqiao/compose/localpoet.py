@@ -24,7 +24,7 @@ import random
 import re
 import threading
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from ..knowledge.ngrams import FUNCTION_CHARS
@@ -51,6 +51,8 @@ _FANOUT = 60
 _ALPHA = 0.5
 #: Seeded score noise: different candidates explore different lines.
 _NOISE = 0.9
+#: Bonus for completing a required word: large enough to dominate the line score.
+_MUST_BONUS = 8.0
 
 
 def stable_seed(*parts: object) -> int:
@@ -79,6 +81,7 @@ class LineSpec:
     first: Optional[str] = None            # acrostic character
     words: Optional[Dict[str, float]] = None   # word → bonus for this line
     turn: bool = False
+    must: Optional[str] = None             # a two-character word the line must contain
 
     @classmethod
     def regulated(cls, template: str, **kw) -> LineSpec:
@@ -101,8 +104,7 @@ class LocalPoet:
         self._starts: Optional[Counter] = None
         self._totals: Dict[str, int] = {}
         self._lock = threading.Lock()
-        from ..knowledge.corpus_stats import get_stats
-        freq = get_stats(self.kb).get("char_freq", {})
+        freq = self.bigrams.unigrams          # classical register only (no 元曲)
         ranked = sorted(freq, key=lambda c: -freq[c])
         self.common: Set[str] = {c for c in ranked[:3500] if c not in VERNACULAR}
         self.freq = freq
@@ -159,6 +161,10 @@ class LocalPoet:
         banned = set(avoid) | VERNACULAR | _PLAIN
         fixed = (2,) if m < 7 else (2, 4)          # boundaries of 2|2|3 and 2|3 that never move
         words = {w: b for w, b in (spec.words or {}).items() if len(w) == 2}
+        must = spec.must if spec.must and len(spec.must) == 2 else None
+        if must:
+            words[must] = max(words.get(must, 0.0), _MUST_BONUS)
+            banned -= set(must)
         starters: Dict[str, float] = {}
         for w, bonus in words.items():
             starters[w[0]] = max(starters.get(w[0], 0.0), bonus)
@@ -171,7 +177,10 @@ class LocalPoet:
             for score, prefix in beams:
                 for ch, base in self._options(prefix, i, spec, boost, rng):
                     acrostic = i == 0 and spec.first == ch
-                    if not acrostic and (ch in banned or ch in prefix or ch in used):
+                    required = must is not None and ch in must
+                    doubled = required and must is not None and must[0] == must[1]
+                    if not acrostic and (ch in banned or (ch in prefix and not doubled)
+                                         or (ch in used and not required)):
                         continue
                     fit = self.tone_fits(ch, tone)
                     if i in spec.strict:
@@ -218,9 +227,40 @@ class LocalPoet:
                     break
         orig = self.lib.originality
         for _, text in beams:
+            if must and must not in text:
+                continue
             if orig.copy_free(text):
                 return text
         return None
+
+    def can_host(self, spec: LineSpec, word: str) -> bool:
+        """Whether ``word`` fits a word slot of the line without breaking a strict tone."""
+        return self._host_slot(spec, word) is not None
+
+    def _host_slot(self, spec: LineSpec, word: str) -> Optional[int]:
+        m = len(spec.template)
+        for start in range(m - 1):
+            if not self._word_slot(start, m) or (start == 0 and spec.first):
+                continue
+            if start + 1 == m - 1 and spec.rhyme is not None and word[1] not in spec.rhyme:
+                continue
+            if all(self.tone_fits(ch, spec.template[start + k]) is True
+                   for k, ch in enumerate(word) if (start + k) in spec.strict):
+                return start
+        return None
+
+    def assign_required(self, specs: Sequence[LineSpec], words: Sequence[str]) -> List[LineSpec]:
+        """Give each required word to a line whose tone pattern can host it (spread out)."""
+        out = list(specs)
+        taken: Set[int] = set()
+        for n, word in enumerate(w for w in words if len(w) == 2):
+            order = sorted(range(len(out)), key=lambda i: (i in taken, abs(i - (2 * n + 1) % max(1, len(out)))))
+            for i in order:
+                if out[i].must is None and self.can_host(out[i], word):
+                    out[i] = replace(out[i], must=word)
+                    taken.add(i)
+                    break
+        return out
 
     def _is_word(self, a: str, b: str) -> bool:
         """Whether ``ab`` is a strongly bound pair (likely a word) in the corpus."""
@@ -277,9 +317,10 @@ class LocalPoet:
                                  penalties=penalties)
                 if text:
                     break
-                spec = LineSpec(spec.template, set(list(spec.strict)[: max(1, len(spec.strict) - 1)])
-                                | ({len(spec.template) - 1} if spec.rhyme is not None else set()),
-                                spec.rhyme, spec.first, spec.words, spec.turn)
+                if spec.must and a == 0:        # first retry: same tones, new seed
+                    continue
+                spec = replace(spec, strict=set(list(spec.strict)[: max(1, len(spec.strict) - 1)])
+                               | ({len(spec.template) - 1} if spec.rhyme is not None else set()))
             if not text:
                 text = self._fallback(spec, used)
             lines.append(text)
@@ -287,22 +328,29 @@ class LocalPoet:
         return lines
 
     def _fallback(self, spec: LineSpec, used: Set[str]) -> str:
-        """Last resort: tone-matching frequent characters (still form-correct)."""
-        out = spec.first or ""
+        """Last resort: tone-matching frequent characters (still form-correct where possible)."""
+        m = len(spec.template)
+        slots: List[str] = [""] * m
+        if spec.first:
+            slots[0] = spec.first
+        if spec.must and len(spec.must) == 2:
+            at = self._host_slot(spec, spec.must)
+            at = at if at is not None else (2 if spec.first else 0)
+            slots[at:at + 2] = list(spec.must)
         for i, tone in enumerate(spec.template):
-            if i < len(out):
+            if slots[i]:
                 continue
-            pool = spec.rhyme if (i == len(spec.template) - 1 and spec.rhyme) else \
+            pool = spec.rhyme if (i == m - 1 and spec.rhyme) else \
                 sorted(self.common, key=lambda c: -self.freq.get(c, 0))
             for c in pool:
-                if c in used or c in out or c in FUNCTION_CHARS:
+                if c in used or c in slots or c in FUNCTION_CHARS:
                     continue
                 if self.tone_fits(c, tone) is not False:
-                    out += c
+                    slots[i] = c
                     break
             else:
-                out += "□"
-        return out
+                slots[i] = "□"
+        return "".join(slots)
 
 
 def mood_penalties(lib: Library, axes: Sequence[float], threshold: float = 0.3,

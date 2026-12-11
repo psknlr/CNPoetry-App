@@ -1,21 +1,27 @@
-"""Corpus character-bigram statistics (within clauses).
+"""Character-bigram statistics of the classical register (within clauses).
 
-Used to mine mood-characteristic diction (log-odds against the whole corpus)
-and to rank substitution candidates by attested contexts.  Only bigrams seen
-at least twice are kept, which removes most noise and keeps the cached table
-small.
+Used as the offline engine's language model, to rank substitution candidates
+by attested contexts, and to mine mood-characteristic diction (log-odds
+against the whole table).  元曲 is left out: it is 41% of the corpus, written
+in the colloquial language of the Yuan stage (怎生、甚、么、儿), and none of the
+composable forms is a 曲, so its bigrams would pull classical verse towards
+vernacular.  Only bigrams seen at least twice are kept, which removes most
+noise and keeps the cached table small.
 """
 from __future__ import annotations
 
+import re
 import threading
 from collections import Counter
 from typing import Dict, Optional, Tuple
 
 from .hermes import HermesKB
-from .originality import get_originality
 
-NGRAM_VERSION = 1
+NGRAM_VERSION = 2
+#: Genres whose text does not train the classical language model.
+EXCLUDED_GENRES = frozenset({"曲"})
 MIN_COUNT = 2
+_CLAUSE = re.compile(r"[\u3400-\u9fff\U00020000-\U0003134f]+")
 
 #: Function characters excluded when mining *content* diction.
 FUNCTION_CHARS = frozenset(
@@ -27,6 +33,7 @@ class BigramTable:
     def __init__(self, kb: HermesKB):
         self.kb = kb
         self.counts: Dict[str, int] = {}
+        self.unigrams: Dict[str, int] = {}       # character frequencies of the same text
         self.total = 0
         self._fol: Optional[Dict[str, Dict[str, int]]] = None
         self._pre: Optional[Dict[str, Dict[str, int]]] = None
@@ -36,16 +43,23 @@ class BigramTable:
         data = self.kb.cache.load_json("bigrams")
         if isinstance(data, dict) and data.get("version") == NGRAM_VERSION:
             self.counts, self.total = data["counts"], data["total"]
+            self.unigrams = data["unigrams"]
             return
-        idx = get_originality(self.kb)
         c: Counter = Counter()
-        for clause in idx._text.split("\n"):
-            for i in range(len(clause) - 1):
-                c[clause[i:i + 2]] += 1
+        u: Counter = Counter()
+        for p in self.kb.poems:
+            if p.genre in EXCLUDED_GENRES:
+                continue
+            for ln in p.lines:
+                for clause in _CLAUSE.findall(self.kb.t2s(ln)):
+                    u.update(clause)
+                    for i in range(len(clause) - 1):
+                        c[clause[i:i + 2]] += 1
         self.total = sum(c.values())
         self.counts = {k: v for k, v in c.items() if v >= MIN_COUNT}
+        self.unigrams = dict(u.most_common())
         self.kb.cache.save_json("bigrams", {"version": NGRAM_VERSION, "counts": self.counts,
-                                            "total": self.total})
+                                            "total": self.total, "unigrams": self.unigrams})
 
     def count(self, bigram: str) -> int:
         return self.counts.get(bigram, 0)
