@@ -1,0 +1,29 @@
+{
+  "id": "yunbu_shengqing",
+  "title": "韵部声情（词林正韵十九部）",
+  "attribution": "传统经验性说法（韵部声情说），通行转述常引王易《词曲史·构律篇》；本仓库未据原书逐字核验，故不作引文呈现。",
+  "source_verified": false,
+  "layer": "C",
+  "caveat": "声情是倾向而非定律：同一韵部可写悲喜诸情。系统仅用它为择韵排序提供弱先验，用户指定的韵永远优先。",
+  "sections": {
+    "第一部": {"rhymes": "东冬", "quality": "宽洪", "gloss": "broad and resonant", "moods": ["xionghun", "haofang", "jingjian"]},
+    "第二部": {"rhymes": "江阳", "quality": "爽朗", "gloss": "bright and open", "moods": ["haofang", "kuangda", "jingjian", "xionghun"]},
+    "第三部": {"rhymes": "支微齐", "quality": "缜密", "gloss": "fine and close-knit", "moods": ["zhenmi", "xiannong", "weiqu", "hanxu"]},
+    "第四部": {"rhymes": "鱼虞", "quality": "幽咽", "gloss": "muted, sobbing", "moods": ["beikai", "hanxu", "weiqu"]},
+    "第五部": {"rhymes": "佳灰", "quality": "开展", "gloss": "expansive", "moods": ["kuangda", "shuye", "liudong"]},
+    "第六部": {"rhymes": "真文", "quality": "凝重", "gloss": "weighty, solemn", "moods": ["chenzhuo", "dianya", "gaogu"]},
+    "第七部": {"rhymes": "元寒删先", "quality": "清新", "gloss": "fresh and clear", "moods": ["qingqi", "ziran", "qili", "xilian"]},
+    "第八部": {"rhymes": "萧肴豪", "quality": "飘洒", "gloss": "airy, free-flowing", "moods": ["piaoyi", "shuye", "chaoyi"]},
+    "第九部": {"rhymes": "歌", "quality": "端庄", "gloss": "dignified", "moods": ["dianya", "gaogu", "kuangda"]},
+    "第十部": {"rhymes": "麻", "quality": "放纵", "gloss": "unrestrained", "moods": ["haofang", "kuangda", "shuye"]},
+    "第十一部": {"rhymes": "庚青蒸", "quality": "振厉", "gloss": "rousing, stern", "moods": ["jingjian", "beikai", "qingqi"]},
+    "第十二部": {"rhymes": "尤", "quality": "盘旋", "gloss": "lingering, circling", "moods": ["weiqu", "liudong", "hanxu", "beikai"]},
+    "第十三部": {"rhymes": "侵", "quality": "沉静", "gloss": "deep and quiet", "moods": ["chongdan", "chenzhuo", "shijing"]},
+    "第十四部": {"rhymes": "覃盐咸", "quality": "萧瑟", "gloss": "desolate", "moods": ["beikai", "qingqi"]},
+    "第十五部": {"rhymes": "屋沃", "quality": "突兀", "gloss": "abrupt", "moods": ["jingjian", "beikai"]},
+    "第十六部": {"rhymes": "觉药", "quality": "活泼", "gloss": "lively", "moods": ["jingshen", "liudong"]},
+    "第十七部": {"rhymes": "质陌锡职缉", "quality": "急骤", "gloss": "urgent", "moods": ["beikai", "jingjian"]},
+    "第十八部": {"rhymes": "物月曷黠屑叶", "quality": "跳脱", "gloss": "leaping", "moods": ["jingshen", "piaoyi"]},
+    "第十九部": {"rhymes": "合洽", "quality": "顿落", "gloss": "sudden fall", "moods": ["beikai"]}
+  }
+}

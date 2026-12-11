@@ -1,0 +1,352 @@
+{
+ "id": "renjian_cihua",
+ "title": "《人间词话》创作原则锚点",
+ "version": 1,
+ "source": {
+  "work": "《人间词话》",
+  "author": "王国维",
+  "edition": "维基文库本《人間詞話》（含卷上已刊、卷下未刊及删稿）",
+  "url": "https://zh.wikisource.org/wiki/人間詞話",
+  "license": "Public domain",
+  "note": "text 逐字取自维基文库本正文（去除注释标记）；principle/en/critic_question 为编者的提要与操作化，不是引文。"
+ },
+ "principles": [
+  {
+   "id": "jingjie",
+   "part": "卷上 已刊部分",
+   "no": "一",
+   "heading": "詞以「境界」爲最上",
+   "text": "詞以境界爲最上。有境界則自成髙格，自有名句。五代北宋之詞所以獨絶者在此。",
+   "text_simplified": "词以境界为最上。有境界则自成髙格，自有名句。五代北宋之词所以独绝者在此。",
+   "principle": "以「境界」为最高标准：有境界则自成高格。",
+   "en": "Jingjie (a realised world) is the highest criterion.",
+   "uses": [
+    "critic",
+    "prompt"
+   ],
+   "critic_question": "这首诗是否构成了一个完整、可感的境界，而非字句的拼凑？"
+  },
+  {
+   "id": "zaojing_xiejing",
+   "part": "卷上 已刊部分",
+   "no": "二",
+   "heading": "「造境」與「寫境」",
+   "text": "有造境，有寫境，此理想與寫實二派之所由分。然二者頗難分別。因大詩人所造之境，必合乎自然，所寫之境，亦必鄰於理想故也。",
+   "text_simplified": "有造境，有写境，此理想与写实二派之所由分。然二者颇难分别。因大诗人所造之境，必合乎自然，所写之境，亦必邻于理想故也。",
+   "principle": "造境（理想）与写境（写实）两派；大诗人所造之境必合乎自然，所写之境亦必邻于理想。",
+   "en": "Imagined vs. observed worlds; great poets make each approach the other.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "youwo_wuwo",
+   "part": "卷上 已刊部分",
+   "no": "三",
+   "heading": "「有我之境」與「無我之境」",
+   "text": "有有我之境，有無我之境。「淚眼問花花不語，亂紅飛過鞦韆去。」「可堪孤館閉春寒，杜鵑聲裡斜陽暮。」有我之境也。「采菊東籬下，悠然見南山。」「寒波澹澹起，白鳥悠悠下。」無我之境也。有我之境，以我觀物，故物我皆著我之色彩。無我之境，以物觀物，故不知何者爲我，何者爲物。古人爲詞，寫有我之境者爲多，然未始不能寫無我之境，此在豪傑之士能自樹立耳。",
+   "text_simplified": "有有我之境，有无我之境。「泪眼问花花不语，乱红飞过秋千去。」「可堪孤馆闭春寒，杜鹃声里斜阳暮。」有我之境也。「采菊东篱下，悠然见南山。」「寒波澹澹起，白鸟悠悠下。」无我之境也。有我之境，以我观物，故物我皆著我之色彩。无我之境，以物观物，故不知何者为我，何者为物。古人为词，写有我之境者为多，然未始不能写无我之境，此在豪杰之士能自树立耳。",
+   "principle": "有我之境「以我观物，故物皆着我之色彩」；无我之境「以物观物，故不知何者为我，何者为物」。",
+   "en": "With-self vs. selfless worlds: whether the poet's feeling colours the scene.",
+   "uses": [
+    "prompt",
+    "critic"
+   ],
+   "critic_question": "叙述立场（有我/无我）是否与目标意境一致且前后统一？"
+  },
+  {
+   "id": "youmei_hongzhuang",
+   "part": "卷上 已刊部分",
+   "no": "四",
+   "heading": "「無我之境」優美, 「有我之境」宏壯",
+   "text": "無我之境，人惟於靜中得之。有我之境，於由動之靜時得之。故一優美，一宏壯也。",
+   "text_simplified": "无我之境，人惟于静中得之。有我之境，于由动之静时得之。故一优美，一宏壮也。",
+   "principle": "无我之境静中得之，为优美；有我之境由动之静时得之，为宏壮。",
+   "en": "Selfless worlds are beautiful (stillness); with-self worlds are sublime (motion turned still).",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "zhen_qinggan",
+   "part": "卷上 已刊部分",
+   "no": "六",
+   "heading": "「喜怒哀樂」亦境界",
+   "text": "境非獨謂景物也。喜怒哀樂，亦人心中之一境界。故能寫眞景物，眞感情者，謂之有境界。否則謂之無境界。",
+   "text_simplified": "境非独谓景物也。喜怒哀乐，亦人心中之一境界。故能写真景物，真感情者，谓之有境界。否则谓之无境界。",
+   "principle": "喜怒哀乐亦是境界：能写真景物、真感情者，谓之有境界。",
+   "en": "Emotions too are worlds: true scenes and true feelings make a world.",
+   "uses": [
+    "critic",
+    "prompt"
+   ],
+   "critic_question": "景物与情感是否真切具体，而非套话？"
+  },
+  {
+   "id": "yizi_jingjie",
+   "part": "卷上 已刊部分",
+   "no": "七",
+   "heading": "著一字而境界全出",
+   "text": "「紅杏枝頭春意鬧」，著一「鬧」字，而境界全出。「雲破月來花弄影」，著一「弄」字，而境界全出矣。",
+   "text_simplified": "「红杏枝头春意闹」，著一「闹」字，而境界全出。「云破月来花弄影」，著一「弄」字，而境界全出矣。",
+   "principle": "著一字而境界全出：炼字在动词与关键处（「闹」「弄」）。",
+   "en": "One right word can bring the whole world out (闹, 弄).",
+   "uses": [
+    "critic",
+    "prompt"
+   ],
+   "critic_question": "是否有一两处「诗眼」让境界全出？哪个字最可推敲？"
+  },
+  {
+   "id": "daxiao",
+   "part": "卷上 已刊部分",
+   "no": "八",
+   "heading": "「境界」大小不關優劣",
+   "text": "境界有大小，不以是而分優劣。「細雨魚兒出，微風燕子斜」何遽不若「落日照大旗，馬鳴風蕭蕭」。「寶簾閒掛小銀鉤」何遽不若「霧失樓台，月迷津渡」也。",
+   "text_simplified": "境界有大小，不以是而分优劣。「细雨鱼儿出，微风燕子斜」何遽不若「落日照大旗，马鸣风萧萧」。「宝帘闲挂小银钩」何遽不若「雾失楼台，月迷津渡」也。",
+   "principle": "境界有大小，不以是而分优劣。",
+   "en": "Scale of a world does not decide its quality.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "daizi",
+   "part": "卷上 已刊部分",
+   "no": "三四",
+   "heading": "詞忌用替代字",
+   "text": "詞忌用替代字。美成《解語花》之「桂華流瓦」，境界極妙。惜以「桂華」二字代「月」耳。夢窗以下，則用代字更多。其所以然者，非意不足，則語不妙也。蓋意足則不暇代，語妙則不必代。此少游之「小樓連苑」、「繡轂雕鞍」，所以爲東坡所譏也。",
+   "text_simplified": "词忌用替代字。美成《解语花》之「桂华流瓦」，境界极妙。惜以「桂华」二字代「月」耳。梦窗以下，则用代字更多。其所以然者，非意不足，则语不妙也。盖意足则不暇代，语妙则不必代。此少游之「小楼连苑」、「绣毂雕鞍」，所以为东坡所讥也。",
+   "principle": "词忌用替代字（如以「桂华」代月）：代字隔开了读者与物象。",
+   "en": "Avoid substitute words (e.g. 桂华 for the moon): they veil the image.",
+   "uses": [
+    "critic",
+    "verifier"
+   ],
+   "critic_question": "是否滥用代字、熟典，使物象隔了一层？"
+  },
+  {
+   "id": "ge_buge",
+   "part": "卷上 已刊部分",
+   "no": "四〇",
+   "heading": "「隔」與「不隔」之別",
+   "text": "問「隔」與「不隔」之別，曰：陶謝之詩不隔，延年則稍隔已。東坡之詩不隔，山谷則稍隔矣。「池塘生春草」、「空梁落燕泥」等二句，妙處唯在不隔，詞亦如是。即以一人一詞論，如歐陽公《少年遊》詠春草上半闋云：「闌干十二獨憑春，晴碧遠連雲。二月三月，千里萬里，行色苦愁人。」語語都在目前，便是不隔。至云：「謝家池上，江淹浦畔」則隔矣。白石《翠樓吟》：「此地。宜有詞仙，擁素雲黃鶴，與君遊戲。玉梯凝望久，歎芳草、萋萋千里。」便是不隔。至「酒祓清愁，花消英氣」則隔矣。然南宋詞雖不隔處，比之前人，自有淺深厚薄之別。",
+   "text_simplified": "问「隔」与「不隔」之别，曰：陶谢之诗不隔，延年则稍隔已。东坡之诗不隔，山谷则稍隔矣。「池塘生春草」、「空梁落燕泥」等二句，妙处唯在不隔，词亦如是。即以一人一词论，如欧阳公《少年游》咏春草上半阕云：「阑干十二独凭春，晴碧远连云。二月三月，千里万里，行色苦愁人。」语语都在目前，便是不隔。至云：「谢家池上，江淹浦畔」则隔矣。白石《翠楼吟》：「此地。宜有词仙，拥素云黄鹤，与君游戏。玉梯凝望久，叹芳草、萋萋千里。」便是不隔。至「酒祓清愁，花消英气」则隔矣。然南宋词虽不隔处，比之前人，自有浅深厚薄之别。",
+   "principle": "隔与不隔：语语都在目前，便是不隔。",
+   "en": "Veiled vs. unveiled: every line should be immediately present to the eye.",
+   "uses": [
+    "critic",
+    "prompt"
+   ],
+   "critic_question": "每一句是否「语语都在目前」，还是隔着辞藻与典故？"
+  },
+  {
+   "id": "buge_qingjing",
+   "part": "卷上 已刊部分",
+   "no": "四一",
+   "heading": "寫情、寫景之不「隔」",
+   "text": "「生年不滿百，常懷千歳憂。晝短苦夜長，何不秉燭遊？」「服食求神仙，多爲藥所誤。不如飲美酒，被服紈與素。」寫情如此，方爲不隔。「采菊東籬下，悠然見南山。山氣日夕佳，飛鳥相與還。」「天似穹廬，籠蓋四野。天蒼蒼，野茫茫，風吹草低見牛羊。」寫景如此，方爲不隔。",
+   "text_simplified": "「生年不满百，常怀千歳忧。昼短苦夜长，何不秉烛游？」「服食求神仙，多为药所误。不如饮美酒，被服纨与素。」写情如此，方为不隔。「采菊东篱下，悠然见南山。山气日夕佳，飞鸟相与还。」「天似穹庐，笼盖四野。天苍苍，野茫茫，风吹草低见牛羊。」写景如此，方为不隔。",
+   "principle": "写情写景皆须不隔：如「采菊东篱下，悠然见南山」。",
+   "en": "Both feeling and scene must be unveiled.",
+   "uses": [
+    "critic"
+   ]
+  },
+  {
+   "id": "dajia",
+   "part": "卷上 已刊部分",
+   "no": "五六",
+   "heading": "大家之作，其所見者眞，所知者深",
+   "text": "大家之作，其言情也必沁人心脾，其寫景也必豁人耳目。其辭脫口而出，無矯揉妝束之態。以其所見者眞，所知者深也。詩詞皆然。持此以衡古今之作者，可無大誤也。",
+   "text_simplified": "大家之作，其言情也必沁人心脾，其写景也必豁人耳目。其辞脱口而出，无矫揉妆束之态。以其所见者真，所知者深也。诗词皆然。持此以衡古今之作者，可无大误也。",
+   "principle": "大家之作，言情必沁人心脾，写景必豁人耳目，其辞脱口而出，无矫揉妆束之态。",
+   "en": "Great poems move the heart, open the eyes, and sound unforced.",
+   "uses": [
+    "critic",
+    "prompt"
+   ],
+   "critic_question": "语言是否自然脱口，而无矫揉妆束之态？"
+  },
+  {
+   "id": "bufenshi",
+   "part": "卷上 已刊部分",
+   "no": "五七",
+   "heading": "詩詞之道",
+   "text": "人能於詩詞中不爲美刺投贈之篇，不使隸事之句，不用粉飾之字，則於此道已過半矣。",
+   "text_simplified": "人能于诗词中不为美刺投赠之篇，不使隶事之句，不用粉饰之字，则于此道已过半矣。",
+   "principle": "不为美刺投赠之篇，不使隶事之句，不用粉饰之字。",
+   "en": "No occasional flattery, no allusion-stacking, no ornamental words.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "churu",
+   "part": "卷上 已刊部分",
+   "no": "六〇",
+   "heading": "「出入説」",
+   "text": "詩人對宇宙人生，須入乎其內，又須出乎其外。入乎其內，故能寫之。出乎其外，故能觀之。入乎其內，故有生氣。出乎其外，故有髙致。美成能入而不出。白石以降，於此二事皆未夢見。",
+   "text_simplified": "诗人对宇宙人生，须入乎其内，又须出乎其外。入乎其内，故能写之。出乎其外，故能观之。入乎其内，故有生气。出乎其外，故有髙致。美成能入而不出。白石以降，于此二事皆未梦见。",
+   "principle": "入乎其内，故能写之、有生气；出乎其外，故能观之、有高致。",
+   "en": "Enter into life to write it; step out of it to see it.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "huanyu",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "一三",
+   "heading": "歡愉之辭難工，愁苦之言易巧",
+   "text": "古詩云：「誰能思不歌？誰能饑不食？」詩詞者，物之不得其平而鳴者也。故歡愉之辭難工，愁苦之言易巧。",
+   "text_simplified": "古诗云：「谁能思不歌？谁能饥不食？」诗词者，物之不得其平而鸣者也。故欢愉之辞难工，愁苦之言易巧。",
+   "principle": "欢愉之辞难工，愁苦之言易巧：写欢愉须格外避免浮泛。",
+   "en": "Joy is hard to write well; sorrow comes easily — take extra care with joyful poems.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "shi_ci",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "一五",
+   "heading": "詩之景闊，詞之言長",
+   "text": "詞之爲體，要眇宜修。能言詩之所不能言，而不能盡言詩之所能言。詩之景闊，詞之言長。",
+   "text_simplified": "词之为体，要眇宜修。能言诗之所不能言，而不能尽言诗之所能言。诗之景阔，词之言长。",
+   "principle": "词之为体，要眇宜修：诗之景阔，词之言长。",
+   "en": "Shi favours broad scenes; ci favours lingering, extended feeling.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "jie_jingjie",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "一七",
+   "heading": "借古人之境界爲我之境界",
+   "text": "「西風吹渭水，落日滿長安。」，美成以之入詞，白仁甫以之入曲，此借古人之境界爲我之境界者也。然非自有境界，古人亦不爲我用。",
+   "text_simplified": "「西风吹渭水，落日满长安。」，美成以之入词，白仁甫以之入曲，此借古人之境界为我之境界者也。然非自有境界，古人亦不为我用。",
+   "principle": "可借古人之境界为我之境界，然非自有境界，古人亦不为我用：化用须出新，不得照搬。",
+   "en": "Borrowing a predecessor's world requires a world of one's own — allusion must transform, not copy.",
+   "uses": [
+    "prompt",
+    "verifier"
+   ]
+  },
+  {
+   "id": "jingyu_qingyu",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "一八",
+   "heading": "一切景語皆情語",
+   "text": "昔人論詩詞，有景語、情語之別。不知一切景語，皆情語也。",
+   "text_simplified": "昔人论诗词，有景语、情语之别。不知一切景语，皆情语也。",
+   "principle": "一切景语，皆情语也：景物描写即是情感表达。",
+   "en": "All scene-language is feeling-language.",
+   "uses": [
+    "prompt",
+    "critic"
+   ],
+   "critic_question": "景语是否都在承载情感，而非与情无关的点缀？"
+  },
+  {
+   "id": "yi_jing_yu_qing",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "二〇",
+   "heading": "詞家多以景寓情",
+   "text": "詞家多以景寓情。其專作情語而絶妙者，如牛嶠之「甘作一生拼，盡君今日歡。」，顧敻之「換我心爲你心，始知相憶深。」歐陽修之「衣帶漸寬終不悔，爲伊消得人憔悴。」美成之「許多煩惱，只爲當時，一餉留情。」此等詞求之古今人詞中，曾不多見。",
+   "text_simplified": "词家多以景寓情。其专作情语而绝妙者，如牛峤之「甘作一生拼，尽君今日欢。」，顾敻之「换我心为你心，始知相忆深。」欧阳修之「衣带渐宽终不悔，为伊消得人憔悴。」美成之「许多烦恼，只为当时，一饷留情。」此等词求之古今人词中，曾不多见。",
+   "principle": "词家多以景寓情；专作情语而绝妙者少。",
+   "en": "Poets usually lodge feeling in scenery; pure statements of feeling rarely succeed.",
+   "uses": [
+    "prompt"
+   ]
+  },
+  {
+   "id": "zhongshi",
+   "part": "卷下 未刊部分及刪稿",
+   "no": "五三",
+   "heading": "詞人之忠實",
+   "text": "詞人之忠實，不獨對人事宜然。即對一草一木，亦須有忠實之意，否則所謂遊詞也。",
+   "text_simplified": "词人之忠实，不独对人事宜然。即对一草一木，亦须有忠实之意，否则所谓游词也。",
+   "principle": "词人之忠实，对一草一木亦须有忠实之意，否则所谓游词也。",
+   "en": "Fidelity even to a blade of grass; otherwise the poem is idle play.",
+   "uses": [
+    "critic"
+   ],
+   "critic_question": "是否对所写之物忠实，而非随意拼凑的「游词」？"
+  }
+ ],
+ "daizi": [
+  {
+   "word": "桂华",
+   "means": "月",
+   "source": "人间词话·卷上三四"
+  },
+  {
+   "word": "红雨",
+   "means": "桃花（落花）",
+   "source": "人间词话·卷上三五（引沈伯时《乐府指迷》）"
+  },
+  {
+   "word": "刘郎",
+   "means": "桃",
+   "source": "人间词话·卷上三五（引沈伯时《乐府指迷》）"
+  },
+  {
+   "word": "章台",
+   "means": "柳",
+   "source": "人间词话·卷上三五（引沈伯时《乐府指迷》）"
+  },
+  {
+   "word": "灞岸",
+   "means": "柳",
+   "source": "人间词话·卷上三五（引沈伯时《乐府指迷》）"
+  },
+  {
+   "word": "玉兔",
+   "means": "月",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "蟾宫",
+   "means": "月",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "冰轮",
+   "means": "月",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "玉盘",
+   "means": "月",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "素娥",
+   "means": "月",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "金乌",
+   "means": "日",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "玉箸",
+   "means": "泪",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "青女",
+   "means": "霜",
+   "source": "编者辑录的通行代字"
+  },
+  {
+   "word": "杜康",
+   "means": "酒",
+   "source": "编者辑录的通行代字"
+  }
+ ]
+}

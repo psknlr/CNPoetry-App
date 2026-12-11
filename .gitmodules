@@ -1,0 +1,3 @@
+[submodule "vendor/CNPoetry-Hermes"]
+	path = vendor/CNPoetry-Hermes
+	url = https://github.com/psknlr/CNPoetry-Hermes
