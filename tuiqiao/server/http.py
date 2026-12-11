@@ -86,7 +86,7 @@ class App:
         self.llm = get_llm(backend, self.settings)
         self.composer = Composer(self.lib, self.llm, self.settings)
         self.agent = PoetAgent(self.lib, self.llm, self.settings)
-        self.ctx = ToolContext(lib=self.lib, llm=self.llm)
+        self.ctx = ToolContext(lib=self.lib, llm=self.llm, detail=True)
         self.slots = threading.BoundedSemaphore(max_concurrent)
         self.started = time.time()
 
@@ -277,8 +277,8 @@ class Handler(BaseHTTPRequestHandler):
         ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
-        extra = {"Content-Security-Policy": CSP} if target.suffix == ".html" else None
-        self._headers(200, ctype, len(data), extra)
+        # The policy rides on every asset, so an SVG opened on its own cannot run script either.
+        self._headers(200, ctype, len(data), {"Content-Security-Policy": CSP})
         self.wfile.write(data)
 
 

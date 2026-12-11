@@ -24,6 +24,10 @@ def offline_agent(lib, local_llm):
     ("找一些写边塞的诗", "search_poems"),
     ("李清照的风格有什么特点", "poet_style"),
     ("写一首秋夜的五绝", "compose_poem"),
+    # regressions found in the studio: a tone question phrased without 「平仄」, and a request whose
+    # two clauses look like verse to a punctuation-only test
+    ("「看」字在诗中读平还是仄？", "tone_lookup"),
+    ("写一首春雨的七绝，要含蓄", "compose_poem"),
 ])
 def test_offline_routing(offline_agent, message, tool):
     reply = offline_agent.ask(message)
@@ -31,6 +35,12 @@ def test_offline_routing(offline_agent, message, tool):
     assert reply.tools[0].ok, reply.tools[0].error
     assert reply.text and "离线模式" in reply.text
     assert reply.backend == "local"
+
+
+def test_failed_verification_is_not_a_failed_call(offline_agent):
+    reply = offline_agent.ask("检查：春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。")
+    assert [t.name for t in reply.tools] == ["verify_poem"] and reply.tools[0].ok
+    assert "未能完成" not in reply.text and "校验结论" in reply.text
 
 
 def test_history_carries_over(offline_agent):

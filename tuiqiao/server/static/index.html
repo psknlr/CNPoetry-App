@@ -1,1 +1,158 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>推敲</title></head><body>placeholder</body></html>
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>推敲 · Tuiqiao Studio</title>
+  <link rel="icon" href="/static/seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="brand">
+      <img class="seal" src="/static/seal.svg" alt="" width="44" height="44">
+      <div>
+        <h1>推敲 <span class="latin">Tuiqiao</span></h1>
+        <p class="tagline">检索为骨、格律为绳、意境为魂的诗词创作智能体</p>
+      </div>
+    </div>
+    <div class="masthead-tools">
+      <span id="status" class="status" role="status" aria-live="polite">连接中…</span>
+      <button id="theme-toggle" class="ghost" type="button" aria-label="切换昼夜主题">夜读</button>
+      <button id="token-button" class="ghost hidden" type="button">访问令牌</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="功能">
+    <button role="tab" id="tab-compose" aria-controls="view-compose" aria-selected="true">创作</button>
+    <button role="tab" id="tab-chat" aria-controls="view-chat" aria-selected="false" tabindex="-1">对话</button>
+    <button role="tab" id="tab-verify" aria-controls="view-verify" aria-selected="false" tabindex="-1">校验</button>
+    <button role="tab" id="tab-moods" aria-controls="view-moods" aria-selected="false" tabindex="-1">意境</button>
+  </nav>
+
+  <main id="main">
+    <!-- 创作 ─────────────────────────────────────────────────────── -->
+    <section id="view-compose" class="view" role="tabpanel" aria-labelledby="tab-compose">
+      <form id="compose-form" class="panel form-panel" autocomplete="off">
+        <label class="field">
+          <span class="label">诗意所在</span>
+          <textarea id="c-prompt" name="prompt" rows="4" maxlength="2000"
+                    placeholder="例：七绝，秋夜怀友，要冲淡一些&#10;或：填一阕浣溪沙，写春日庭院，纤秾，要用『秋千』"></textarea>
+        </label>
+        <div class="examples" id="examples" aria-label="示例"></div>
+        <details class="advanced">
+          <summary>格律与约束</summary>
+          <div class="grid-2">
+            <label class="field"><span class="label">体裁</span>
+              <select id="c-form" name="form"><option value="">由诗意推断</option></select></label>
+            <label class="field"><span class="label">意境（二十四诗品）</span>
+              <select id="c-mood" name="mood"><option value="">由诗意推断</option></select></label>
+            <label class="field"><span class="label">韵部</span>
+              <input id="c-rhyme" name="rhyme" placeholder="如：东、下平一先、第七部" maxlength="16"></label>
+            <label class="field"><span class="label">起式</span>
+              <select id="c-qishi" name="qishi"><option value="">自动</option>
+                <option>平起入韵</option><option>平起不入韵</option><option>仄起入韵</option><option>仄起不入韵</option>
+              </select></label>
+            <label class="field"><span class="label">藏头</span>
+              <input id="c-acrostic" name="acrostic" placeholder="如：春风得意" maxlength="12"></label>
+            <label class="field"><span class="label">仿某家笔意</span>
+              <input id="c-style" name="style_of" placeholder="如：王维" maxlength="16"></label>
+            <label class="field"><span class="label">须用（逗号分隔）</span>
+              <input id="c-include" name="include" placeholder="如：秋千，孤舟" maxlength="60"></label>
+            <label class="field"><span class="label">忌用（逗号分隔）</span>
+              <input id="c-avoid" name="avoid" placeholder="如：愁，泪" maxlength="60"></label>
+            <label class="field"><span class="label">候选立意数</span>
+              <input id="c-candidates" name="candidates" type="number" min="1" max="4" placeholder="3"></label>
+            <label class="field"><span class="label">随机种子</span>
+              <input id="c-seed" name="seed" type="number" min="0" max="999999" placeholder="0"></label>
+          </div>
+        </details>
+        <div class="actions">
+          <button id="compose-submit" class="primary" type="submit">推 敲</button>
+          <span class="hint">检索名篇 → 立意 → 起草 → 校验修订 → 评审择优</span>
+        </div>
+      </form>
+
+      <div class="stage" id="compose-stage" aria-live="polite">
+        <div class="placeholder" id="compose-placeholder">
+          <p class="quote">「僧推月下门」还是「僧敲月下门」？</p>
+          <p>每一首诗都经过检索、立意、起草、逐字校验与评审——过程与依据全部可见。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 对话 ─────────────────────────────────────────────────────── -->
+    <section id="view-chat" class="view hidden" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="panel chat">
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-input" autocomplete="off">
+          <textarea id="chat-message" rows="2" maxlength="4000"
+                    placeholder="问平仄、查韵部、找名篇、谈意境，或请它写一首——它会调用工具并标明出处"></textarea>
+          <div class="chat-actions">
+            <button id="chat-new" class="ghost" type="button">新对话</button>
+            <button id="chat-send" class="primary" type="submit">发送</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 校验 ─────────────────────────────────────────────────────── -->
+    <section id="view-verify" class="view hidden" role="tabpanel" aria-labelledby="tab-verify">
+      <form id="verify-form" class="panel form-panel" autocomplete="off">
+        <label class="field">
+          <span class="label">待校验之诗（可含标点）</span>
+          <textarea id="v-text" rows="6" maxlength="4000"
+                    placeholder="白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"></textarea>
+        </label>
+        <div class="grid-3">
+          <label class="field"><span class="label">体裁</span>
+            <select id="v-form"><option value="">自动识别</option></select></label>
+          <label class="field"><span class="label">起式</span>
+            <select id="v-qishi"><option value="">自动</option>
+              <option>平起入韵</option><option>平起不入韵</option><option>仄起入韵</option><option>仄起不入韵</option>
+            </select></label>
+          <label class="field"><span class="label">目标意境</span>
+            <select id="v-mood"><option value="">不检查</option></select></label>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">校 验</button>
+          <span class="hint">逐字平仄、粘对、孤平、出韵、重字与原创性；两读字按语料用例判断</span>
+        </div>
+      </form>
+      <div class="stage" id="verify-stage" aria-live="polite"></div>
+    </section>
+
+    <!-- 意境 ─────────────────────────────────────────────────────── -->
+    <section id="view-moods" class="view hidden" role="tabpanel" aria-labelledby="tab-moods">
+      <div class="panel moods-panel">
+        <div class="moods-head">
+          <p>司空图《二十四诗品》，每品落为八轴取向、意象色板、炼字与经校验的名句。</p>
+          <input id="mood-filter" type="search" placeholder="筛选：冲淡 / vast / 秋" aria-label="筛选意境">
+        </div>
+        <div class="mood-grid" id="mood-grid"></div>
+      </div>
+      <div class="stage" id="mood-detail" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog id="token-dialog">
+    <form method="dialog" id="token-form">
+      <h2>访问令牌</h2>
+      <p>此服务器需要令牌（<code>TUIQIAO_SERVER_TOKEN</code>）。令牌只保存在本标签页的会话存储中。</p>
+      <input id="token-input" type="password" autocomplete="off" aria-label="令牌">
+      <div class="actions">
+        <button value="cancel" class="ghost" type="submit">取消</button>
+        <button value="save" class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="colophon">
+    <span>语料：CNPoetry-Hermes · 格律：平水韵 / 词林正韵 · 诗学：《二十四诗品》《人间词话》</span>
+    <span>生成之作皆为今人拟作，附创作声明与出处，不托名古人。</span>
+  </footer>
+</body>
+</html>

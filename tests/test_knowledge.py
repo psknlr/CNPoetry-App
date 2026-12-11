@@ -52,6 +52,33 @@ def test_supplemented_readings(lib):
     assert lib.tones.check("探", "仄")[0] != "violation"
 
 
+def test_song_edition_glyphs_are_bridged_by_fanqie(lib):
+    """The table files 高 as 髙, 世 as 丗, 笑 as 𥬇 …; the supplement's 反切 must restore them."""
+    import json
+
+    from tuiqiao.knowledge.corpus_stats import get_stats, tone_prior
+    from tuiqiao.knowledge.hermes import SUPPLEMENT_PATH
+
+    kb, tones = lib.kb, lib.tones
+    table = json.loads(SUPPLEMENT_PATH.read_text(encoding="utf-8"))["fanqie"]
+    stats = get_stats(kb)
+    checked = 0
+    for ch, fanqies in table.items():
+        for fq in fanqies:
+            syllables = {(r["yun"], r["tone"]) for r in kb.fanqie_readings(fq)}
+            assert len(syllables) == 1, (ch, fq, syllables)          # spelled as the table spells it
+        info = tones.info(ch)
+        assert info.dictionary != "无考", ch
+        p, votes = tone_prior(stats, ch)
+        if p is not None and votes >= 8 and (p >= 0.85 or p <= 0.15) and info.dictionary != "两读":
+            assert info.dictionary == ("平" if p >= 0.85 else "仄"), (ch, info.dictionary, p, votes)
+            checked += 1
+    assert checked >= 15                                             # the check is not vacuous
+    for ch, tone in {"高": "平", "青": "平", "世": "仄", "笑": "仄", "魂": "平", "簌": "仄"}.items():
+        assert tones.info(ch).dictionary == tone and tones.info(ch).determinate, ch
+    assert tones.info("疏").dictionary == "两读"                      # 所葅切 平 / 所去切 去
+
+
 def test_classical_language_model_excludes_yuanqu(lib):
     bigrams = lib.bigrams
     # 俺/您/哩 are everywhere in Yuan arias (thousands of uses) and nearly absent elsewhere

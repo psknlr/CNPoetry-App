@@ -23,7 +23,9 @@ _CLAUSES = re.compile(r"[" + _CJK + r"]{3,}")
 _VERIFY = re.compile(r"检查|校验|检验|看看|看一下|平仄对|合律|合不合|格律|对不对|有没有问题|挑错|check|verify|scan", re.I)
 _EXPLAIN = re.compile(r"什么是|何谓|何为|解释|介绍|讲讲|说说|是什么|含义|describe|explain|what is", re.I)
 _RHYME = re.compile(r"押什么韵|什么韵|韵部|哪个韵|哪一韵|韵字|同韵|rhyme", re.I)
-_TONE = re.compile(r"平仄|平声|仄声|几声|声调|\btones?\b", re.I)
+_TONE = re.compile(r"平仄|平声|仄声|几声|声调|[读念]平|[读念]仄|平还是仄|仄还是平|是平是仄|\btones?\b", re.I)
+_TONE_WORDS = (r"平仄|平声|仄声|几声|声调|[读念]?平还是仄|[读念]?仄还是平|是平是仄|[读念][平仄]|在?诗[中里]|"
+               r"的|是|什么|怎么|tones?")
 _FORM = re.compile(r"词谱|格律是|怎么填|格式|规则|平仄谱|pattern|template", re.I)
 _SEARCH = re.compile(r"找|搜|查|有哪些|search|find", re.I)
 _EXEMPLAR = re.compile(r"范例|例子|例诗|名篇|代表作|exemplar|example", re.I)
@@ -59,6 +61,8 @@ def _calls_by_id(messages: List[Dict[str, Any]]) -> Dict[str, str]:
 
 _VERSE = re.compile(r"(?:[" + _CJK + r"]{3,}[，。、；！？,.;!?\s]+)+[" + _CJK + r"]{3,}[，。、；！？,.;!?]?")
 _LEAD_IN = re.compile(r"这首|这阕|这阙|这副|如下|以下|帮|请|一下")
+#: "写一首…", "填一阕…": a request, never a line of verse.
+_REQUEST = re.compile(r"(?:写|作|填|赋|来|创作|拟)(?:一|两|二|三|几)?[首阕阙副篇组]")
 
 
 def _poem_block(text: str) -> str:
@@ -67,7 +71,7 @@ def _poem_block(text: str) -> str:
     if not runs:
         return ""
     clauses = re.split(r"(?<=[，。、；！？,.;!?\s])", runs[0].strip())
-    while clauses and (_LEAD_IN.search(clauses[0]) or _VERIFY.search(clauses[0])):
+    while clauses and (_LEAD_IN.search(clauses[0]) or _VERIFY.search(clauses[0]) or _REQUEST.search(clauses[0])):
         clauses.pop(0)
     block = "".join(clauses).strip()
     return block if len(_CLAUSES.findall(block)) >= 2 else ""
@@ -100,6 +104,8 @@ def _find_form(text: str, loose: bool = False) -> str:
 def choose(text: str) -> Tuple[str, Dict[str, Any]]:
     """The tool and arguments for a user message."""
     poem = _poem_block(text)
+    if poem and _REQUEST.search(poem) and not _VERIFY.search(text):
+        poem = ""
     form = _find_form(text)
     if poem and (_VERIFY.search(text) or not _WRITE.search(text.replace(poem, ""))):
         args: Dict[str, Any] = {"text": poem}
@@ -114,7 +120,7 @@ def choose(text: str) -> Tuple[str, Dict[str, Any]]:
         if loose:
             return "form_info", {"form": loose}
     if _TONE.search(text) and not _WRITE.search(text):
-        chars = _quoted_or_plain(text, r"平仄|平声|仄声|几声|声调|的|是|什么|怎么|tones?")
+        chars = _quoted_or_plain(text, _TONE_WORDS)
         if chars:
             return "tone_lookup", {"text": chars[:40]}
     mood = _find_mood(text)
@@ -197,9 +203,19 @@ def _render(name: str, data: Dict[str, Any]) -> str:
         return "\n".join(f"{c['char']}：平水韵 {'、'.join(c['pingshui']) or '—'}；词林正韵 {'、'.join(c['cilin']) or '—'}"
                          for c in data.get("chars", []))
     if name == "tone_lookup":
-        rows = [f"{ln['text']}：{ln['pattern']}" for ln in data.get("lines", [])]
-        rows += [f"{c['char']}：{c.get('effective') or '？'}（{c.get('dictionary', '')}）" for c in data.get("chars", [])
-                 if c.get("dictionary") not in ("平", "仄")][:10]
+        chars = data.get("chars", [])
+        rows = [f"{ln['text']}：{ln['pattern']}" for ln in data.get("lines", []) if len(ln["text"]) > 1]
+        for c in chars[:12]:
+            tones = "、".join(f"{t}声" for t in c.get("dict_tones", []))
+            if c.get("dictionary") == "两读":
+                usage = (f"；语料{c['votes']}例中读平约{round(100 * c['p_ping'])}%"
+                         if c.get("p_ping") is not None and c.get("votes") else "")
+                verdict = f"诗中通常按{c['effective']}声处理" if c.get("effective") else "平仄须看上下文"
+                rows.append(f"「{c['char']}」两读（韵书有{tones}）{usage}，{verdict}。")
+            elif c.get("dictionary") == "无考":
+                rows.append(f"「{c['char']}」韵书无考。")
+            elif len(chars) == 1:
+                rows.append(f"「{c['char']}」{c['dictionary']}声" + (f"（{tones}）" if c["dictionary"] == "仄" else "") + "。")
         return "\n".join(rows)
     if name == "form_info":
         return data.get("card") or json.dumps(data.get("catalogue", {}), ensure_ascii=False)

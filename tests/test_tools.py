@@ -31,14 +31,14 @@ def test_unknown_tool_and_bad_input(ctx):
 
 def test_verify_known_poem_is_a_quotation(ctx):
     out = call_tool("verify_poem", {"text": "白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"}, ctx)
-    assert out.ok and out.data["ok"] and out.data["form_guessed"]
+    assert out.ok and out.data["passed"] and out.data["form_guessed"]
     sources = out.data["known_poem"]["sources"]
     assert any(src["title"] == "登鸛雀樓" for src in sources)
 
 
 def test_verify_reports_errors_with_suggestions(ctx):
     out = call_tool("verify_poem", {"text": "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。", "form": "五绝"}, ctx)
-    assert out.ok and not out.data["ok"]
+    assert out.ok and not out.data["passed"]
     errors = [i for i in out.data["issues"] if i["severity"] == "error"]
     assert errors and errors[0]["where"] == "第1句第2字" and errors[0]["suggestions"]
 
@@ -70,7 +70,7 @@ def test_prosody_tools(ctx):
     out = call_tool("form_info", {"form": "七绝", "qishi": "仄起入韵"}, ctx)
     assert out.ok and out.data["name"] == "七言绝句" and "七言绝句" in out.data["card"]
     out = call_tool("check_originality", {"text": "床前明月光"}, ctx)
-    assert out.ok and not out.data["ok"] and out.data["overlaps"]
+    assert out.ok and not out.data["original"] and out.data["overlaps"]
     out = call_tool("suggest_characters", {"line": "春眠不觉晓", "position": 2, "tone": "平"}, ctx)
     assert out.ok and out.data["current"] == "眠" and out.data["candidates"]
     out = call_tool("poet_style", {"name": "李清照"}, ctx)
@@ -80,7 +80,7 @@ def test_prosody_tools(ctx):
 def test_compose_tool_offline(ctx):
     out = call_tool("compose_poem", {"prompt": "五绝，山居晚步，冲淡"}, ctx)
     assert out.ok
-    assert out.data["verification"]["ok"]
+    assert out.data["verification"]["passed"]
     assert len(out.data["poem"]["text"].splitlines()) >= 2
     assert out.data["declaration"].startswith("【创作声明】")
 

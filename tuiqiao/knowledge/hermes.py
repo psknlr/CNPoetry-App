@@ -127,13 +127,18 @@ SUPPLEMENT_PATH = Path(__file__).resolve().parent / "data" / "readings_supplemen
 
 
 @functools.lru_cache(maxsize=1)
-def _supplement() -> Dict[str, List[Dict[str, str]]]:
-    """Readings the Hermes table lacks (see ``data/readings_supplement.json``)."""
+def _supplement() -> Dict[str, Dict[str, List[Any]]]:
+    """Readings the Hermes table lacks (see ``data/readings_supplement.json``).
+
+    ``readings`` holds full records; ``fanqie`` files a character under 反切 that the table
+    already has (as the table spells them), so its readings come from the table itself.
+    """
     try:
         data = json.loads(SUPPLEMENT_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
-    return {k: list(v) for k, v in data.get("readings", {}).items()}
+        return {"readings": {}, "fanqie": {}}
+    return {"readings": {k: list(v) for k, v in data.get("readings", {}).items()},
+            "fanqie": {k: list(v) for k, v in data.get("fanqie", {}).items()}}
 
 
 class HermesKB:
@@ -152,6 +157,7 @@ class HermesKB:
         self._cache: Optional[DiskCache] = None
         self._variants: Optional[GlyphVariants] = None
         self._bridged: Dict[str, Tuple[List[Dict[str, str]], str]] = {}
+        self._by_fanqie: Optional[Dict[str, List[Dict[str, str]]]] = None
         # Light-weight modules (no assets required).
         self.textutil = importlib.import_module(f"{HERMES_PACKAGE}.textutil")
         self.lexicon = importlib.import_module(f"{HERMES_PACKAGE}.lexicon")
@@ -228,10 +234,27 @@ class HermesKB:
                 self._variants = GlyphVariants(table() if callable(table) else None)
         return self._variants
 
+    def fanqie_readings(self, fanqie: str) -> List[Dict[str, str]]:
+        """Every Guangyun reading whose 反切 is ``fanqie``, spelled as the table spells it."""
+        with self._lock:
+            if self._by_fanqie is None:
+                index: Dict[str, List[Dict[str, str]]] = {}
+                for entries in self.phonology.readings.values():
+                    for r in entries:
+                        bucket = index.setdefault(r["fanqie"], [])
+                        if r not in bucket:
+                            bucket.append(r)
+                self._by_fanqie = index
+            return [dict(r) for r in self._by_fanqie.get(fanqie, ())]
+
     def readings_direct(self, ch: str) -> List[Dict[str, str]]:
         """Guangyun readings filed under exactly this glyph (plus documented supplements)."""
         out = list(self.phonology.char_readings(ch))
-        for extra in _supplement().get(ch, ()):
+        sup = _supplement()
+        extras = list(sup["readings"].get(ch, ()))
+        for fanqie in sup["fanqie"].get(ch, ()):
+            extras += self.fanqie_readings(fanqie)
+        for extra in extras:
             if not any(r.get("tone") == extra["tone"] and r.get("yun") == extra["yun"] for r in out):
                 out.append(dict(extra))
         return out

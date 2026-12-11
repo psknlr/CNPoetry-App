@@ -23,7 +23,10 @@ whose rhyme is established by its other feet — rhyme votes (``gap_rhymes``).
 
 Calibration: for characters with a single dictionary tone, the template-implied
 tone is compared against the dictionary; the agreement rate is stored so the
-method's noise floor is documented, not assumed.
+method's noise floor is documented, not assumed.  Votes are kept for *every*
+character (the tone resolver consults them only where the dictionary leaves the
+tone open), so any dictionary entry can be audited against usage — the test
+suite does this for the documented readings supplement.
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ from .hermes import HermesKB
 
 REGULATED_GENRES = ("五绝", "七绝", "五律", "七律")
 MAX_DEVIATIONS = 1
-STATS_VERSION = 4
+STATS_VERSION = 5
 
 
 def _pz(kb: HermesKB, ch: str) -> str:
@@ -122,9 +125,8 @@ def compute(kb: HermesKB) -> Dict:
                 want = template[i][j]
                 ch = ln[j]
                 pz = patterns[i][j]
-                if pz in ("两读", "无考"):
-                    tone_votes[ch][0 if want == "平" else 1] += 1
-                elif pz in ("平", "仄"):
+                tone_votes[ch][0 if want == "平" else 1] += 1
+                if pz in ("平", "仄"):
                     calib_total += 1
                     calib_ok += int(pz == want)
         first_foot = lines[0][-1]

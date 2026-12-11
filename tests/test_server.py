@@ -126,6 +126,26 @@ def http(lib):
     server.server_close()
 
 
+def test_studio_assets_are_served_under_a_strict_policy(http):
+    status, headers, body = http.call("GET", "/")
+    page = body.decode("utf-8")
+    assert status == 200 and headers["Content-Type"].startswith("text/html")
+    csp = headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp and "unsafe-inline" not in csp and "frame-ancestors 'none'" in csp
+    # the policy forbids inline code, so the page must carry none
+    assert '<script src="/static/app.js" defer></script>' in page
+    assert "<script>" not in page and "style=" not in page and "<style" not in page and " on" + "click=" not in page
+    for path, ctype in (("/static/app.js", "text/javascript"), ("/static/app.css", "text/css"),
+                        ("/static/seal.svg", "image/svg+xml")):
+        status, headers, body = http.call("GET", path)
+        assert status == 200 and headers["Content-Type"].startswith(ctype) and body, path
+        assert headers["Content-Security-Policy"] == csp and headers["X-Content-Type-Options"] == "nosniff"
+    script = http.call("GET", "/static/app.js")[2].decode("utf-8")
+    assert ".innerHTML" not in script and "eval(" not in script         # server text is rendered as text only
+    for path in ("/static/../config.py", "/static/%2e%2e/http.py", "/static/missing.js"):
+        assert http.call("GET", path)[0] == 404, path
+
+
 def test_http_health_and_catalogues(http):
     status, headers, body = http.call("GET", "/api/health")
     data = json.loads(body)
@@ -142,7 +162,13 @@ def test_http_health_and_catalogues(http):
 
 def test_http_verify_and_tools(http):
     status, _, body = http.call("POST", "/api/verify", {"text": "白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"})
-    assert status == 200 and json.loads(body)["ok"]
+    verdict = json.loads(body)
+    assert status == 200 and verdict["ok"] and verdict["passed"]
+    assert len(verdict["grid"]) == 4 and verdict["grid"][0][1]["char"] == "日"     # the studio's tone grid
+    status, _, body = http.call("POST", "/api/verify", {"text": "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。",
+                                                       "form": "五绝"})
+    verdict = json.loads(body)
+    assert status == 200 and verdict["ok"] and not verdict["passed"] and verdict["counts"]["error"] > 0
     status, _, body = http.call("POST", "/api/tools/tone_lookup", {"text": "风"})
     assert status == 200 and json.loads(body)["ok"]
     status, _, _ = http.call("POST", "/api/tools/nope", {})

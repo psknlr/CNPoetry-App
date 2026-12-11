@@ -43,12 +43,17 @@ class Tool:
 
 @dataclass
 class ToolContext:
-    """What a tool may use.  ``llm`` and ``on_event`` matter only to compose_poem."""
+    """What a tool may use.  ``llm`` and ``on_event`` matter only to compose_poem.
+
+    ``detail`` adds fields meant for renderers rather than for a model's context, such as the
+    per-character tone grid of verify_poem; the HTTP API sets it, the agent and MCP do not.
+    """
 
     lib: Library = field(default_factory=get_library)
     llm: Any = None
     on_event: Optional[Callable[[Dict[str, Any]], None]] = None
     budget_usd: Optional[float] = None
+    detail: bool = False
     _verifier: Any = None
     _composer: Any = None
     _hints: Any = None
@@ -86,7 +91,8 @@ class ToolOutcome:
     error: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"ok": True, **(self.data or {})} if self.ok else {"ok": False, "error": self.error}
+        # ``ok`` reports the call; verdicts inside the data are named ``passed`` / ``original``.
+        return {**(self.data or {}), "ok": True} if self.ok else {"ok": False, "error": self.error}
 
 
 # ── helpers ──────────────────────────────────────────────────────────
@@ -147,7 +153,7 @@ def _compose(ctx: ToolContext, a: Dict[str, Any]) -> Dict[str, Any]:
     poem = result.poem
     return {
         "poem": {k: poem[k] for k in ("title", "text", "form", "variant", "mood", "rhyme", "qishi", "note")},
-        "verification": {"ok": result.report["ok"], "summary": result.report["summary"],
+        "verification": {"passed": result.report["ok"], "summary": result.report["summary"],
                          "scores": result.report["scores"]},
         "candidates": [{"id": c.id, "title": c.best.title if c.best else "", "score": round(c.score, 3),
                         "summary": c.best.report.get("summary", "") if c.best else c.error,
@@ -172,7 +178,7 @@ def _verify(ctx: ToolContext, a: Dict[str, Any]) -> Dict[str, Any]:
                **({"suggestions": i.suggestions[:8]} if i.suggestions else {}),
                **({"words": i.evidence["words"][:6]} if i.evidence.get("words") else {})}
               for i in report.issues if i.severity != "info"][:24]
-    out: Dict[str, Any] = {"ok": report.ok, "summary": report.summary(), "form": report.form,
+    out: Dict[str, Any] = {"passed": report.ok, "summary": report.summary(), "form": report.form,
                            "form_guessed": not (a.get("form") or "").strip(), "lines": report.lines,
                            "meta": {k: v for k, v in report.meta.items() if k in ("qishi", "variant", "rhyme",
                                                                                  "layout", "family")},
@@ -184,6 +190,9 @@ def _verify(ctx: ToolContext, a: Dict[str, Any]) -> Dict[str, Any]:
         out["originality"] = {k: report.originality.get(k) for k in ("ok", "max_run", "novelty")}
     if report.mood:
         out["mood"] = {k: report.mood.get(k) for k in ("score", "verdict", "detected")}
+    if ctx.detail:
+        full = report.to_dict()
+        out["grid"], out["counts"] = full["grid"], full["counts"]
     return out
 
 
@@ -357,7 +366,7 @@ def _originality(ctx: ToolContext, a: Dict[str, Any]) -> Dict[str, Any]:
         raise InvalidRequest("the text contains no Chinese characters")
     rep = ctx.lib.originality.check(lines).to_dict()
     rep["overlaps"] = rep.get("overlaps", [])[:12]
-    return rep
+    return {"original": rep.pop("ok"), **rep}
 
 
 # ── the registry ─────────────────────────────────────────────────────

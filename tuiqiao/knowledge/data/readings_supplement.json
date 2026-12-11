@@ -1,12 +1,34 @@
 {
-  "_doc": "Guangyun readings missing from the Hermes rhyme table. Each entry is a standard reading attested by its Guangyun fanqie and carried into the Pingshui rhyme system; without them the verifier raises false errors on canonical poems (李商隐《无题》「青鸟殷勤为探看」). Same record format as HermesKB.readings. Keys cover both simplified and traditional glyphs where they differ.",
-  "readings": {
-    "探": [{"tone": "去", "yun": "勘", "initial": "透", "fanqie": "他紺"}],
-    "忘": [{"tone": "平", "yun": "陽", "initial": "明", "fanqie": "武方"}],
-    "漫": [{"tone": "平", "yun": "桓", "initial": "明", "fanqie": "母官"}],
-    "間": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"},
-           {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}],
-    "间": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"},
-           {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}]
-  }
+ "_doc": "Guangyun readings missing from the Hermes rhyme table. Each entry is a standard reading attested by its Guangyun fanqie and carried into the Pingshui rhyme system; without them the verifier raises false errors on canonical poems (李商隐《无题》「青鸟殷勤为探看」). Same record format as HermesKB.readings. Keys cover both simplified and traditional glyphs where they differ.",
+ "readings": {
+  "探": [{"tone": "去", "yun": "勘", "initial": "透", "fanqie": "他紺"}],
+  "忘": [{"tone": "平", "yun": "陽", "initial": "明", "fanqie": "武方"}],
+  "漫": [{"tone": "平", "yun": "桓", "initial": "明", "fanqie": "母官"}],
+  "間": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"}, {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}],
+  "间": [{"tone": "平", "yun": "山", "initial": "見", "fanqie": "古閑"}, {"tone": "去", "yun": "襉", "initial": "見", "fanqie": "古莧"}]
+ },
+ "_fanqie_doc": "Characters the table files only under a Song-edition glyph (髙 for 高, 丗 for 世, 𥬇 for 笑, 竒 for 奇, 賔 for 賓, 窓 for 窗 …) or not at all, mapped to the 反切 of their Guangyun 小韵 exactly as the table spells it (戸昆, 公戸, 章与, 奴敎). Readings are then taken from the table itself, not typed here. Each 小韵 was checked to contain a variant glyph of the character; tests/test_knowledge.py checks that every 反切 resolves to one syllable and that each class agrees with corpus usage where usage is strong. Chosen from the most frequent unresolved characters in classical (non-曲) verse.",
+ "fanqie": {
+  "高": ["古勞"], "青": ["倉經"], "已": ["羊己"], "世": ["舒制"], "笑": ["私妙"], "魂": ["戸昆"],
+  "窗": ["楚江"], "窻": ["楚江"], "牕": ["楚江"], "鼓": ["公戸"], "疏": ["所葅", "所去"], "疎": ["所葅", "所去"],
+  "劍": ["居欠"], "剑": ["居欠"], "劒": ["居欠"], "奇": ["渠羈", "居宜"], "候": ["胡遘"], "鞍": ["烏寒"],
+  "裙": ["渠云"], "賓": ["必鄰"], "宾": ["必鄰"], "皓": ["胡老"], "瀟": ["蘇彫"], "潇": ["蘇彫"],
+  "曳": ["餘制"], "妍": ["五堅"], "寇": ["苦候"], "島": ["都晧"], "岛": ["都晧"], "總": ["作孔"],
+  "总": ["作孔"], "聯": ["力延"], "联": ["力延"], "飆": ["甫遙"], "飙": ["甫遙"], "驄": ["倉紅"],
+  "骢": ["倉紅"], "畝": ["莫厚"], "亩": ["莫厚"], "淘": ["徒刀"], "匝": ["子荅"], "煮": ["章与"],
+  "斾": ["蒲蓋"], "胸": ["許容"], "匆": ["倉紅"], "腮": ["蘇來"], "峨": ["五何"], "婿": ["蘇計"],
+  "迤": ["移爾", "弋支"], "鬬": ["都豆"], "倏": ["式竹"], "玳": ["徒耐"], "琉": ["力求"], "碗": ["烏管"],
+  "耗": ["呼到"], "顛": ["都年"], "颠": ["都年"], "聰": ["倉紅"], "聪": ["倉紅"], "截": ["昨結"],
+  "烹": ["撫庚"], "罕": ["呼旱"], "婷": ["特丁"], "卮": ["章移"], "奩": ["力鹽"], "奁": ["力鹽"],
+  "緲": ["亡沼"], "缈": ["亡沼"], "攢": ["在丸"], "攒": ["在丸"], "滾": ["古本"], "滚": ["古本"],
+  "享": ["許兩"], "潑": ["普活"], "泼": ["普活"], "鬧": ["奴敎"], "闹": ["奴敎"], "勾": ["古侯"],
+  "覷": ["七慮"], "觑": ["七慮"], "賺": ["佇陷"], "赚": ["佇陷"], "颼": ["所鳩"], "飕": ["所鳩"],
+  "翱": ["五勞"], "弊": ["毗祭"], "囂": ["許嬌", "五勞"], "嚣": ["許嬌", "五勞"], "暌": ["苦圭"], "隣": ["力珍"],
+  "讐": ["市流"], "坼": ["丑格"], "冪": ["莫狄"], "幂": ["莫狄"], "蕚": ["五各"], "鶑": ["烏莖"],
+  "皐": ["古勞"], "簌": ["桑谷"], "蒂": ["都計"], "逈": ["戸頂"], "嗅": ["許救"], "粧": ["側羊"],
+  "羗": ["去羊"], "栢": ["博陌"], "概": ["古代"], "磵": ["古晏"], "飡": ["七安"], "鬰": ["紆物"],
+  "閏": ["如順"], "溉": ["古代"], "胤": ["羊晉"], "柝": ["他各"], "祛": ["去魚"], "姊": ["將几"],
+  "徭": ["餘昭"], "孽": ["魚列"], "樗": ["丑居"], "菑": ["側持"], "歘": ["許勿"], "舃": ["思積"],
+  "髭": ["即移"], "蝴": ["戸吳"], "姮": ["胡登"], "嫦": ["市羊"]
+ }
 }
