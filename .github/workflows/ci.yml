@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      # The claude extra is installed so that the Claude provider's tests run
+      # (against a mock transport; no credentials are used or needed).
+      - name: Install
+        run: python -m pip install -e ".[claude,dev]"
+
+      # Runs the CNPoetry-Hermes pipeline, then builds Tuiqiao's indexes.
+      # Without this, the tests that need the corpus would be skipped.
+      - name: Build the corpus and indexes
+        run: tuiqiao bootstrap
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type-check
+        run: mypy
+
+      - name: Test
+        run: pytest -rs
+
+      - name: Offline smoke bench
+        run: tuiqiao bench --suite smoke --backend local

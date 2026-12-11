@@ -10,7 +10,7 @@ plus what a correct answer must satisfy (``expect``):
 ``include``   words that must appear;  ``avoid``: words that must not
 ``rhyme``     a character of the rhyme group the result must use
 
-``core`` covers every one of the 24 moods once, across regulated verse, ten
+``core`` covers every one of the 24 moods once, across regulated verse, nine
 ci tunes, old-style verse, couplets and modern verse, and exercises every
 constraint the request language supports.  ``smoke`` is a four-case subset
 for CI.  A JSON file with ``{"name": ..., "cases": [...]}`` in the same shape

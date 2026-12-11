@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from tuiqiao.cli import EXIT_FAILED, EXIT_INVALID, main
+from tuiqiao.cli import EXIT_FAILED, EXIT_INVALID, EXIT_KB, main
 from tuiqiao.errors import InvalidRequest
 from tuiqiao.eval.bench import aggregate, check_constraints, diversity
 from tuiqiao.eval.suites import CORE, SUITES, load_suite
@@ -26,6 +26,44 @@ def test_cli_json_and_lookups(lib, capsys):
     assert main(["form", "如梦令"]) == 0
     assert "如梦令" in capsys.readouterr().out
     assert main(["compose", "秋", "--form", "宋词大全", "--backend", "local"]) == EXIT_INVALID
+
+
+def test_cli_bootstrap_builds_a_fresh_checkout_first(monkeypatch, capsys):
+    """A fresh clone has no Hermes assets: bootstrap must build them, not only complain."""
+    import tuiqiao.retrieval.library as library
+
+    calls = []
+
+    class KB:
+        ready = False
+        exit_code = 0
+
+        def build(self, echo):
+            calls.append("build")
+            KB.ready = self.exit_code == 0
+            return self.exit_code
+
+        def require_ready(self):
+            assert KB.ready
+
+    class Lib:
+        kb = KB()
+
+        def warm(self, echo):
+            calls.append("warm")
+            return {"corpus": 0.1}
+
+    monkeypatch.setattr(library, "get_library", lambda: Lib())
+    assert main(["bootstrap"]) == 0
+    assert calls == ["build", "warm"]
+    assert main(["bootstrap"]) == 0          # already built: indexes only
+    assert calls == ["build", "warm", "warm"]
+
+    calls.clear()
+    KB.ready, KB.exit_code = False, 2        # the pipeline fails: stop, say so
+    assert main(["bootstrap"]) == EXIT_KB
+    assert calls == ["build"]
+    assert "pipeline failed" in capsys.readouterr().err
 
 
 def test_cli_bench_guards_paid_runs(lib, capsys, monkeypatch):

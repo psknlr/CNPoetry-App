@@ -175,6 +175,16 @@ class HermesKB:
                 f"CNPoetry-Hermes assets are not built in {self.root}. "
                 "Run `tuiqiao bootstrap` (or `python -m hermes_poetry pipeline` there).")
 
+    def build(self, echo: Callable[[str], None] = print) -> int:
+        """Run the Hermes pipeline in this checkout (a fresh clone has no assets),
+        then forget anything derived from the checkout before they existed."""
+        code = bootstrap(self.root, echo=echo)
+        with self._lock:
+            self._fingerprint = None
+            self._cache = None
+            self._engine = None
+        return code
+
     @property
     def version(self) -> str:
         return str(getattr(self._pkg, "__version__", "unknown"))

@@ -429,6 +429,11 @@ def cmd_doctor(a: argparse.Namespace) -> int:
 def cmd_bootstrap(a: argparse.Namespace) -> int:
     from .retrieval.library import get_library
     lib = get_library()
+    if not lib.kb.ready:
+        code = lib.kb.build(echo=_out)
+        if code != 0:
+            _err(f"the CNPoetry-Hermes pipeline failed (exit {code}); see the output above")
+            return EXIT_KB
     lib.kb.require_ready()
     timings = lib.warm(echo=_out)
     _out(f"ready: {', '.join(f'{k} {v:.1f}s' for k, v in timings.items())}")

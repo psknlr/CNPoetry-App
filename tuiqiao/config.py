@@ -11,7 +11,7 @@ TUIQIAO_LLM_BACKEND         ``auto`` | ``claude`` | ``local`` (``auto``: Claude 
                             otherwise the deterministic offline backend)
 TUIQIAO_MODEL               default Claude model (``claude-opus-5-5``)
 TUIQIAO_MODEL_<ROLE>        per-role model override, ROLE ∈ BRIEF, CONCEIVE,
-                            DRAFT, REVISE, CRITIC, AGENT
+                            DRAFT, REVISE, CRITIC, AGENT, JUDGE
 TUIQIAO_EFFORT_<ROLE>       per-role effort (low … max); see ``DEFAULT_EFFORT``
 TUIQIAO_MAX_TOKENS_<ROLE>   per-role ``max_tokens``
 TUIQIAO_FALLBACKS           ``default`` (server-side refusal fallbacks) | ``off``

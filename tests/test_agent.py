@@ -37,6 +37,19 @@ def test_offline_routing(offline_agent, message, tool):
     assert reply.backend == "local"
 
 
+def test_offline_follow_up_asks_the_previous_question_again(offline_agent):
+    """「那「思」呢？」 after a tone question is a tone question, not a request for a poem."""
+    first = offline_agent.ask("「看」字在诗中读平还是仄？")
+    second = offline_agent.ask("那「思」呢？", history=first.messages)
+    assert [(t.name, t.input) for t in second.tools] == [("tone_lookup", {"text": "思"})]
+    assert "「思」" in second.text
+    poet = offline_agent.ask("那杜甫呢？", history=offline_agent.ask("李清照的风格有什么特点").messages)
+    assert [(t.name, t.input) for t in poet.tools] == [("poet_style", {"name": "杜甫"})]
+    # a message with an intent of its own is routed as usual, whatever came before
+    again = offline_agent.ask("写一首秋夜的五绝", history=second.messages)
+    assert [t.name for t in again.tools] == ["compose_poem"]
+
+
 def test_failed_verification_is_not_a_failed_call(offline_agent):
     reply = offline_agent.ask("检查：春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。")
     assert [t.name for t in reply.tools] == ["verify_poem"] and reply.tools[0].ok

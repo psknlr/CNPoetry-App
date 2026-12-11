@@ -3,8 +3,10 @@
 Without a language model the agent still works for the common requests: it
 reads the last user message, picks one tool by rule (compose, verify, explain
 a mood, look up tones, rhymes or a form, search the corpus), and once the tool
-has answered, renders the result as a reply.  It is deliberately simple and
-transparent; with Claude the same loop is driven by the model.
+has answered, renders the result as a reply.  A short elliptical follow-up
+(「那「思」呢？」) asks the previous lookup again about a new subject.  It is
+deliberately simple and transparent; with Claude the same loop is driven by
+the model.
 """
 from __future__ import annotations
 
@@ -155,6 +157,45 @@ def choose(text: str) -> Tuple[str, Dict[str, Any]]:
     return "compose_poem", {"prompt": text.strip()[:500]}
 
 
+# ── follow-ups: 「那「思」呢？」 ─────────────────────────────────────────
+_ELLIPSIS = re.compile(r"^\s*(?:那么?|还有|换成)|(?:呢|又如何|又怎样|怎么样)\s*[？?。！!]*\s*$")
+_ELLIPSIS_WORDS = r"那么|那|还有|换成|呢|又如何|又怎样|怎么样"
+_INTENTS = (_VERIFY, _EXPLAIN, _RHYME, _TONE, _FORM, _SEARCH, _EXEMPLAR, _STYLE, _WRITE)
+#: Lookups whose one subject a follow-up can replace, and the argument that holds it.
+_SUBJECT_ARG = {"tone_lookup": "text", "rhyme_lookup": "query", "describe_mood": "mood",
+                "poet_style": "name", "form_info": "form", "search_poems": "query"}
+
+
+def _previous_call(messages: List[Dict[str, Any]]) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """The last tool call made before the current user turn."""
+    users = [i for i, m in enumerate(messages) if m.get("role") == "user"]
+    for m in reversed(messages[:users[-1]] if users else messages):
+        if m.get("role") == "assistant" and isinstance(m.get("content"), list):
+            calls = [b for b in m["content"] if b.get("type") == "tool_use"]
+            if calls:
+                return calls[-1]["name"], dict(calls[-1].get("input") or {})
+    return None
+
+
+def follow_up(text: str, messages: List[Dict[str, Any]]) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """The previous lookup asked again about a new subject, if ``text`` is a bare follow-up.
+
+    「那「思」呢？」 after a tone question means 「「思」读平还是仄？」, not 「写一首诗」.  Only short
+    messages with an elliptical marker and no intent of their own qualify.
+    """
+    if len(text.strip()) > 16 or not _ELLIPSIS.search(text) or any(p.search(text) for p in _INTENTS):
+        return None
+    previous = _previous_call(messages)
+    if previous is None or previous[0] not in _SUBJECT_ARG:
+        return None
+    subject = _quoted_or_plain(text, _ELLIPSIS_WORDS)
+    if not subject:
+        return None
+    name, args = previous
+    kept = {k: v for k, v in args.items() if k == "k"}
+    return name, {**kept, _SUBJECT_ARG[name]: subject[:40]}
+
+
 # ── rendering a reply from tool results ──────────────────────────────
 def _render(name: str, data: Dict[str, Any]) -> str:
     if not data.get("ok", True):
@@ -248,5 +289,5 @@ def agent_policy(req: LLMRequest) -> OfflineAnswer:
             parts.append(_render(names.get(block.get("tool_use_id", ""), ""), data))
         return OfflineAnswer(text="\n\n".join(p for p in parts if p) + "\n\n（离线模式：由规则调用工具作答。）",
                              stop_reason="end_turn")
-    name, args = choose(text)
+    name, args = follow_up(text, messages) or choose(text)
     return OfflineAnswer(text="", tool_calls=[(name, args)], stop_reason="tool_use")
